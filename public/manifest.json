@@ -1,0 +1,17 @@
+{
+  "short_name": "AirGuard",
+  "name": "AirGuard AI — Urban Air Quality Intelligence",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "type": "image/svg+xml",
+      "sizes": "192x192 512x512"
+    }
+  ],
+  "start_url": "/",
+  "background_color": "#0C1B18",
+  "theme_color": "#102C27",
+  "display": "standalone",
+  "orientation": "portrait"
+}
+

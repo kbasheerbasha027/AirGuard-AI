@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AirGuard AI — Breathe Smart. Stay Protected.</title>
+    <meta name="description" content="Next-Generation AI-Powered Urban Air Quality Intelligence Platform for families and communities." />
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2316A36A' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z'/%3E%3Cpath d='M8 12c1.5-1.5 3.5-1.5 5 0s3.5 1.5 5 0'/%3E%3Cpath d='M7 16c2-1.5 4.5-1.5 6.5 0'/%3E%3C/svg%3E" />
+    <!-- Leaflet CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+    <!-- Google Fonts Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <script>
+      // Init theme immediately to prevent flashing
+      if (localStorage.getItem('airguard_theme') === 'dark' || 
+          (!localStorage.getItem('airguard_theme') && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+        document.documentElement.classList.add('dark');
+      } else {
+        document.documentElement.classList.remove('dark');
+      }
+    </script>
+  </head>
+  <body class="bg-[#F6F9F7] text-[#172B24] dark:bg-[#0C1B18] dark:text-[#E2ECE6] antialiased selection:bg-[#DDF4E7] selection:text-[#102C27] dark:selection:bg-[#174A3A] dark:selection:text-[#DDF4E7]">
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
+

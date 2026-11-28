@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none">
+  <defs>
+    <linearGradient id="shieldGrad" x1="10" y1="10" x2="90" y2="90" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#174A3A" />
+      <stop offset="100%" stop-color="#102C27" />
+    </linearGradient>
+    <linearGradient id="leafGrad" x1="30" y1="30" x2="70" y2="70" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#34D399" />
+      <stop offset="100%" stop-color="#16A36A" />
+    </linearGradient>
+    <linearGradient id="waveGrad" x1="20" y1="50" x2="80" y2="50" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#DDF4E7" stop-opacity="0.9" />
+      <stop offset="100%" stop-color="#34D399" stop-opacity="0.8" />
+    </linearGradient>
+  </defs>
+  <!-- Shield outline & fill -->
+  <path d="M50 8L86 22V52C86 73 70.8 90.8 50 96C29.2 90.8 14 73 14 52V22L50 8Z" fill="url(#shieldGrad)" stroke="#16A36A" stroke-width="3" stroke-linejoin="round" />
+  <!-- Inner soft glow rim -->
+  <path d="M50 14L80 26V51C80 69 67.2 84.5 50 89.2C32.8 84.5 20 69 20 51V26L50 14Z" stroke="#34D399" stroke-width="1.2" stroke-opacity="0.3" fill="none" />
+  <!-- Clean Leaf Motif in center -->
+  <path d="M50 32C50 32 64 38 64 54C64 63.5 57 70 50 72C43 70 36 63.5 36 54C36 38 50 32 50 32Z" fill="url(#leafGrad)" />
+  <!-- Air-wave stream passing through -->
+  <path d="M30 46C38 41 46 51 54 47C60 44 66 47 72 50" stroke="url(#waveGrad)" stroke-width="3.5" stroke-linecap="round" fill="none" />
+  <path d="M28 56C36 52 44 60 52 57C58 54 64 56 70 59" stroke="url(#waveGrad)" stroke-width="2.5" stroke-linecap="round" fill="none" opacity="0.85" />
+  <!-- Central spine of leaf -->
+  <path d="M50 36V66" stroke="#102C27" stroke-width="2" stroke-linecap="round" opacity="0.3" />
+</svg>
+
