@@ -177,7 +177,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onToggleSidebar }) => {
           <div
             onClick={() => setProfileModalOpen(true)}
             className="flex items-center gap-2 cursor-pointer group select-none"
-            title="Open User Profile & Gemini Key Settings"
+            title="Open User Profile & AI Connection Settings"
           >
             <div className="flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#F0F5F2] dark:bg-[#161B19] group-hover:bg-[#E2ECE7] dark:group-hover:bg-[#212925] border border-[#E2ECE7] dark:border-[#212925] text-xs font-bold text-[#11231E] dark:text-white shadow-subtle transition-colors">
               <span>Hello, {userProfile.name}</span>

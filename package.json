@@ -7,7 +7,7 @@
     "dev": "vite",
     "build": "tsc && vite build",
     "preview": "vite preview",
-    "test": "node --test tests/formulas.test.js",
+    "test": "node --test",
     "test:security": "node --test tests/security_and_api.test.js",
     "server": "node server/index.js",
     "start": "concurrently \"npm run server\" \"npm run dev\""
@@ -22,6 +22,7 @@
     "leaflet": "^1.9.4",
     "lucide-react": "^1.16.0",
     "mongoose": "^9.13.1",
+    "openai": "^7.65.0",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
     "recharts": "^2.15.0",

@@ -31,15 +31,15 @@ All core mathematical models, telemetry ingestion pipelines, AI reasoning agents
 | **1. Overview Dashboard** | • Exact reference UI layout: Dual PM2.5 comparison pills (Indoor vs Outdoor), Today's Average, Power Consumption (151.27 kWh).<br>• Sage-toned canvas line chart comparing 27-day indoor vs. outdoor PM2.5 with pinpoint at Day 17.<br>• 6-Room telemetry cards with custom circular SVG gauges (PM2.5 severity ring + CO2 concentration ring).<br>• Real-time Berkeley Earth cigarette equivalent counter (`PM2.5 / 22 µg/m³`).<br>• Atmospheric Inversion Sentinel banner with live physics explanation.<br>• Dynamic Breath Budget score ring with action tracker. | **100% Complete** |
 | **2. Live Air Quality** | • Real-time telemetry: AQI, PM2.5, PM10, CO, NO2, O3, SO2, Temp, Humidity, Wind.<br>• Automatic location geocoding & multi-city search (Delhi, Hyderabad, Shimla + global auto-complete).<br>• 24-hour and 7-day hourly forecast charts.<br>• Health impact advisory matrix for 5 vulnerable demographic segments.<br>• Auto-refreshing data stream with timestamp display. | **100% Complete** |
 | **3. Pollution Map** | • Interactive Leaflet map centered on active location.<br>• Heatmap / station overlays indicating AQI severity levels (Good to Severe).<br>• Safe Corridor & High-Pollution hotspot overlays.<br>• Layer switcher (PM2.5, NO2, Inversion risk layer). | **100% Complete** |
-| **4. AI Air Assistant** | • Interactive streaming conversation grounded in user's live AQI and family profile.<br>• Speech-to-Text integration via Web Speech API with mic toggle.<br>• Data citation tags displaying location, timestamp, and active inversion state.<br>• Dual engine: Google Gemini 1.5 Flash + Instant Grounded Local Intelligence. | **100% Complete** |
+| **4. AI Air Assistant** | • Interactive conversation grounded in user's live AQI and family profile.<br>• Speech-to-Text integration via Web Speech API with mic toggle.<br>• Data citation tags displaying location, timestamp, and active inversion state.<br>• OpenAI Responses API + Instant Grounded Local Intelligence fallback. | **100% Complete** |
 | **5. Clean Air Routes** | • Intelligent waypoint routing comparing Fast vs. Clean routes.<br>• Roadway corridor exposure sampling (calculating inhaled PM2.5 dosage in µg/m³·h).<br>• Modal shift calculator (Metro/EV vs. Car emissions and INR savings).<br>• Turn-by-turn clean navigation steps. | **100% Complete** |
-| **6. Family Air Guardian** | • Dynamic family roster (Kids, Elderly, Asthmatic, Pregnant, Healthy Adults).<br>• Personalized safe outdoor time windows and N95 requirement tags.<br>• "AI Under the Hood" JSON Inspector displaying raw Gemini prompt, telemetry inputs, and Zod schema validation.<br>• One-click exportable PDF/Print Family Air Protocol Card. | **100% Complete** |
+| **6. Family Air Guardian** | • Dynamic family roster (Kids, Elderly, Asthmatic, Pregnant, Healthy Adults).<br>• Personalized safe outdoor time windows and N95 requirement tags.<br>• "AI Under the Hood" JSON Inspector displaying the prompt, telemetry inputs, and Zod schema validation.<br>• One-click exportable PDF/Print Family Air Protocol Card. | **100% Complete** |
 | **7. Pollution Forecast** | • 72-hour predictive trendline with confidence intervals.<br>• Inversion risk indicator (identifying cold-air stagnation traps).<br>• "Best Window Planner" highlighting cleanest 2-hour daily slots for ventilation and outdoor chores. | **100% Complete** |
 | **8. Impact Simulator** | • Interactive "What-If" slider matrix (Purifier CADR, N95 usage, commute swap, clean cooking).<br>• Berkeley Earth avoided cigarette calculations.<br>• Long-term health metrics: particulate exposure reduction %, estimated lung strain reduction. | **100% Complete** |
 | **9. Indoor Air Lab** | • Step-by-step DIY Corsi-Rosenthal Box builder with CADR vs. Cost calculator.<br>• Room-by-room air exchange estimation (ACH).<br>• AI Home Hazard Vision Scanner (camera/file upload) detecting smoke traps, gas leaks, and unsealed windows. | **100% Complete** |
 | **10. Community Reports** | • Crowdsourced incident reporting (garbage burning, construction dust, industrial smoke).<br>• AI Pollution Detective vision model identifying smoke plumes and estimating severity.<br>• Neighborhood Clean Air Pledges with live participant counts and verified upvoting.<br>• Persistent local database (`reports_data.json`) + MongoDB connector. | **100% Complete** |
 | **11. Eco Challenges** | • Gamified daily/weekly emission reduction micro-habits.<br>• Cumulative CO2 avoided and money saved in INR.<br>• Confetti celebration animation upon completing challenges.<br>• Shareable achievement badges. | **100% Complete** |
-| **12. Settings** | • Full language switcher (English, हिन्दी, తెలుగు).<br>• Dark / Light theme toggle with local storage persistence.<br>• Client-side BYO Gemini API Key manager with instant test validation.<br>• Family profile and lifestyle parameter controls.<br>• Data clear / reset state management. | **100% Complete** |
+| **12. Settings** | • Full language switcher (English, हिन्दी, తెలుగు).<br>• Dark / Light theme toggle with local storage persistence.<br>• Backend OpenAI connection status and live connection test.<br>• Family profile and lifestyle parameter controls.<br>• Data clear / reset state management. | **100% Complete** |
 
 ---
 
@@ -53,7 +53,7 @@ All core mathematical models, telemetry ingestion pipelines, AI reasoning agents
 - **Problem:** The top right profile pill (`Hello, Nixtio 🤘`) and sidebar account links were static display buttons.
 - **Fix:** Created the interactive `ProfileModal.tsx` component. Clicking the profile pill or sidebar account links now opens an interactive modal allowing users to:
   - Update user display name and email.
-  - Enter, test, and save their **Gemini API Key**.
+  - View backend AI connection status and test OpenAI connectivity.
   - Review active family members and active city.
   - View current Breath Budget score and notification preferences.
 
@@ -88,8 +88,8 @@ All core mathematical models, telemetry ingestion pipelines, AI reasoning agents
 ## SECTION D: FALLBACK & RESILIENCY ARCHITECTURE
 
 AirGuard AI operates on a **Zero-Crash Architecture**:
-- **If Gemini API Key is Provided:** The app unlocks full Google Gemini 1.5 Flash generative reasoning, structured JSON extraction via system prompts, and multimodal vision analysis for images.
-- **If No Gemini API Key is Provided:** The app automatically switches to its **Calibrated Scientific Rule-Based Engine**. The AI Assistant, Family Guardian, and Vision Scanner return immediate, highly accurate, context-aware responses tailored to live AQI, member age, and medical vulnerabilities without throwing errors or displaying broken UI states.
+- **If OPENAI_API_KEY is configured:** The backend uses the OpenAI Responses API for chat, structured family plans, and multimodal image analysis.
+- **If the key is missing or OpenAI is unavailable:** The app uses its **Calibrated Scientific Rule-Based Engine** and existing vision heuristics.
 
 ---
 
@@ -97,16 +97,16 @@ AirGuard AI operates on a **Zero-Crash Architecture**:
 
 The only remaining tasks are external credentials and deployment hosting (which you control):
 
-### 1. Google Gemini API Key (Backend Exclusive Configuration)
-- **Security Architecture:** The Gemini API key is configured **exclusively on the backend server** via the `GEMINI_API_KEY` environment variable in `.env`.
+### 1. OpenAI API Key (Backend Exclusive Configuration)
+- **Security Architecture:** The OpenAI API key is configured **exclusively on the backend server** via the `OPENAI_API_KEY` environment variable.
 - **Zero Frontend Exposure:**
-  - `VITE_GEMINI_API_KEY` has been completely eliminated from frontend usage and build bundles.
   - Browser `localStorage` key storage has been deprecated and purged.
   - All AI requests (`/api/ai/chat`, `/api/ai/family-plan`, `/api/ai/analyze-scene`, `/api/ai/analyze-indoor`) proxy through the Express server.
   - The frontend never receives, displays, or returns the actual API key.
 - **Where to configure it:** Open `.env` in the project root:
   ```env
-  GEMINI_API_KEY=your_actual_gemini_api_key_here
+  OPENAI_API_KEY=
+  OPENAI_MODEL=gpt-5.5
   ```
 - **Fallback Verification:** If the backend is stopped or no key is configured, the frontend automatically falls back to its built-in scientific offline protocol engine.
 
@@ -138,9 +138,9 @@ Follow these 4 simple steps to run and experience AirGuard AI:
    - Open: **`http://localhost:5173`**
    - Explore the **Floor Overview**, click the **Light / Dark** switch in the top bar, and click the **Hello, Nixtio 🤘** profile pill.
 
-4. **Step 4: (Optional) Activate Gemini Generative AI**
-   - In the Profile modal, paste your **Gemini API Key** and click **Save Key**.
-   - Navigate to **AI Air Assistant** or **Family Air Guardian** to experience real-time generative environmental protocols!
+4. **Step 4: (Optional) Activate OpenAI**
+   - Add `OPENAI_API_KEY` and `OPENAI_MODEL=gpt-5.5` to the backend environment.
+   - Use **Test Connection** in Account Management, then try **AI Air Assistant** or **Family Air Guardian**.
 
 ---
 

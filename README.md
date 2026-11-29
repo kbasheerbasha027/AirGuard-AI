@@ -42,14 +42,14 @@ flowchart TD
             V9["Indoor Air Lab & AI Home Scan"]
             V10["Community Reports & Neighborhood Pledge"]
             V11["EcoGuard Challenges & Leaderboard"]
-            V12["Settings & BYO Gemini Key"]
+            V12["Settings & Backend AI Connection"]
         end
     end
 
     subgraph Server ["Backend API (Node.js + Express)"]
         HealthAPI["/api/health"]
         ReportsAPI["/api/reports (CRUD + Persistence)"]
-        AIProxy["/api/ai/family-plan (Gemini 1.5 Flash Proxy)"]
+        AIProxy["/api/ai/chat, family-plan and vision (OpenAI Responses API)"]
     end
 
     subgraph ExternalFeeds ["Real-Time Environmental Data Feeds"]
@@ -57,14 +57,14 @@ flowchart TD
         OpenMeteoWeather["Open-Meteo Weather API (Temp, Humidity, Wind, Pressure)"]
         Geocoding["Open-Meteo Geocoding (Global + Indian Metros)"]
         OSRM["OSRM Pathfinding Engine (Driving, Cycling, Walking)"]
-        Gemini["Google Gemini API (1.5 Flash / Vision Multimodal)"]
+        OpenAI["OpenAI Responses API (text and vision)"]
     end
 
     Client -->|REST / Direct CORS| OpenMeteoAQI
     Client -->|REST / Direct CORS| OpenMeteoWeather
     Client -->|REST / Direct CORS| Geocoding
     Client -->|REST / Direct CORS| OSRM
-    Client -->|Client Key or Proxy| Gemini
+    Client -->|Backend proxy only| OpenAI
     Client <-->|REST API| Server
 ```
 
@@ -136,9 +136,10 @@ Boundary layer meteorology calculation:
    ```bash
    cp .env.example .env
    ```
-   *(Optional)* Add your free Google AI Studio key:
+   Configure your OpenAI credentials on the backend (never in Vite or the browser):
    ```env
-   GEMINI_API_KEY=your_gemini_api_key_here
+   OPENAI_API_KEY=
+   OPENAI_MODEL=gpt-5.5
    PORT=3001
    ```
    > **Note:** AirGuard AI includes an intelligent fallback rule engine that produces rich, validated responses even without an external API key!
@@ -205,7 +206,8 @@ Follow this structured flow for video demos or live presentations:
   - Zero API keys needed on frontend.
 - **Backend (Render / Railway / Fly.io / Node Server):**
   - Start command: `node server/index.js`
-  - Set environment variable: `GEMINI_API_KEY` (securely managed on backend), `PORT=3001`
+  - Set `OPENAI_API_KEY` and `OPENAI_MODEL=gpt-5.5` in the backend environment. Keep credentials off Vercel.
+  - Configure `VITE_API_URL` on Vercel to the deployed backend URL.
 
 ---
 
@@ -215,6 +217,6 @@ Built for **PromptWars Challenge 6: Urban Air Quality Assistant**.
 - Environmental Telemetry: [Open-Meteo Air Quality & Weather API](https://open-meteo.com/)
 - Map Data & Tiles: [OpenStreetMap](https://www.openstreetmap.org/) & CartoDB
 - Pathfinding: [Project OSRM](http://project-osrm.org/)
-- AI Reasoning: Google Gemini 1.5 Flash (via [Google AI Studio](https://aistudio.google.com/))
+- AI Reasoning: OpenAI Responses API (official OpenAI SDK; backend only)
 - Epidemiological Model: Berkeley Earth (Muller & Muller, 2015)
 

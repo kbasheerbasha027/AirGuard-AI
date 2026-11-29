@@ -225,7 +225,7 @@ export const IndoorAirLabView: React.FC = () => {
                 Upload Room or Kitchen Photo
               </h3>
               <p className="text-xs text-forest-700/80 dark:text-gray-400 mt-1">
-                Gemini Vision inspects visible stove setups, ventilation gaps, unvented heaters, and dust reservoirs.
+                AI image analysis inspects visible stove setups, ventilation gaps, unvented heaters, and dust reservoirs.
               </p>
             </div>
 
@@ -245,7 +245,7 @@ export const IndoorAirLabView: React.FC = () => {
             {isScanning && (
               <div className="p-3 rounded-2xl bg-forest-50 dark:bg-forest-950/40 text-xs text-emerald-700 dark:text-emerald-300 flex items-center gap-2">
                 <Sparkles className="w-4 h-4 animate-spin text-emerald-500" />
-                <span>Running Gemini Vision indoor hazard detection...</span>
+                <span>Running AI indoor hazard detection...</span>
               </div>
             )}
           </div>

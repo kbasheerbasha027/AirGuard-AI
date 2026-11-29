@@ -235,7 +235,7 @@ export const CommunityReportsView: React.FC = () => {
                 AI Pollution Detective
               </h3>
               <p className="text-xs text-forest-700/80 dark:text-gray-400 mt-1">
-                Upload a photo of an outdoor scene (smoke plume, open trash burning, unpaved dust cloud). Gemini Vision classifies the emission type and prepares an official complaint.
+                Upload a photo of an outdoor scene (smoke plume, open trash burning, unpaved dust cloud). AI image analysis classifies the emission type and prepares an official complaint.
               </p>
             </div>
 

@@ -135,15 +135,15 @@
     <h2>What Was Fixed & Completed</h2>
     <ul>
       <li><strong>Theme Toggle:</strong> Fully operational. Clicking the Light/Dark toggle instantly alters the CSS tokens between clean forest dark mode and light theme with full contrast.</li>
-      <li><strong>Interactive Profile Modal:</strong> Clicking <code>Hello, Nixtio 🤘</code> opens the profile modal, allowing users to configure and test their Gemini API Key, manage family members, and view notifications.</li>
+      <li><strong>Interactive Profile Modal:</strong> Clicking <code>Hello, Nixtio 🤘</code> opens the profile modal, allowing users to test backend OpenAI connectivity, manage family members, and view notifications.</li>
       <li><strong>Backend AI Proxies:</strong> Added Express endpoints for <code>/api/ai/family-plan</code>, <code>/api/ai/chat</code>, and <code>/api/ai/analyze-scene</code> in <code>server/index.js</code>.</li>
-      <li><strong>Dual-Engine Architecture:</strong> Works 100% out-of-the-box using the calibrated scientific offline engine when no key is set, and automatically upgrades to full generative reasoning when a Gemini key is provided.</li>
+      <li><strong>Dual-Engine Architecture:</strong> Works using the calibrated scientific offline engine when no key is set, and uses OpenAI generative reasoning when the backend key is configured.</li>
     </ul>
 
     <h2>Points Required From You (Incomplete / External Configuration)</h2>
     <div class="step-box">
-      <strong>Point 1: Google Gemini API Key (Secure Backend Integration)</strong><br>
-      Gemini is configured exclusively through the backend environment variable <code>GEMINI_API_KEY</code> in <code>.env</code>. The frontend never accesses or stores the key, preventing browser exposure. Check the <strong>Backend AI Integration</strong> status card in Settings or Profile to verify active connection.
+      <strong>Point 1: OpenAI API Key (Secure Backend Integration)</strong><br>
+      OpenAI is configured exclusively through the backend environment variable <code>OPENAI_API_KEY</code>. The frontend never accesses or stores the key. Use the <strong>Backend AI Integration</strong> status card in Settings or Profile to verify the live connection.
     </div>
 
     <div class="step-box">

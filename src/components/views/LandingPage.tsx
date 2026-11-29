@@ -254,7 +254,7 @@ export const LandingPage: React.FC = () => {
           AirGuard AI — Urban Air Quality Intelligence Platform
         </p>
         <p className="max-w-xl mx-auto mb-4">
-          Data powered by Open-Meteo Air Quality & Weather API, OpenStreetMap, OSRM Corridor Engine, and Google Gemini AI Studio.
+          Data powered by Open-Meteo Air Quality & Weather API, OpenStreetMap, OSRM Corridor Engine, and OpenAI.
         </p>
         <p className="text-[11px] text-gray-400">
           Disclaimer: Environmental health estimates provided are strictly informational and do not constitute clinical diagnosis or medical advice.

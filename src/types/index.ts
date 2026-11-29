@@ -204,7 +204,27 @@ export interface UserProfile {
   email: string;
   role: string;
   city: string;
-  geminiKeyConfigured: boolean;
+}
+
+export type AiConnectionStatus =
+  | 'not_tested'
+  | 'connected'
+  | 'missing_key'
+  | 'authentication_failed'
+  | 'quota_issue'
+  | 'rate_limited'
+  | 'api_unavailable'
+  | 'backend_offline';
+
+export interface BackendAiStatus {
+  configured: boolean;
+  model: string;
+  provider?: string;
+  backendSecure?: boolean;
+  checking: boolean;
+  status: AiConnectionStatus;
+  label: string;
+  message: string;
 }
 
 

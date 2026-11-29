@@ -22,7 +22,7 @@ export const SettingsView: React.FC = () => {
     setHasCompletedOnboarding,
     currentLocation,
     backendAiStatus,
-    refreshAiStatus,
+    testAiConnection,
   } = useApp();
 
   const [testingConnection, setTestingConnection] = useState(false);
@@ -31,13 +31,9 @@ export const SettingsView: React.FC = () => {
 
   const handleTestConnection = async () => {
     setTestingConnection(true);
-    await refreshAiStatus();
+    const status = await testAiConnection();
     setTestingConnection(false);
-    showToast(
-      backendAiStatus.configured
-        ? 'Gemini AI securely connected via backend server!'
-        : 'Backend offline or GEMINI_API_KEY missing. Using scientific rule engine.'
-    );
+    showToast(status.label);
   };
 
   const handleToggleNotifications = async () => {
@@ -79,7 +75,7 @@ export const SettingsView: React.FC = () => {
           System Settings & Integrations
         </h1>
         <p className="text-xs sm:text-sm text-forest-700/80 dark:text-gray-400 mt-1">
-          Configure multilingual preferences, custom Gemini API keys, smart alert thresholds and storage.
+          Configure multilingual preferences, AI connection, smart alert thresholds and storage.
         </p>
       </div>
 
@@ -121,52 +117,36 @@ export const SettingsView: React.FC = () => {
         </div>
       </div>
 
-      {/* 2. Secure Backend Google Gemini Integration */}
+      {/* 2. Secure Backend OpenAI Integration */}
       <div className="rounded-3xl bg-white dark:bg-surface-dark-card border border-surface-light-border dark:border-surface-dark-border p-6 shadow-card space-y-4">
         <div className="flex items-center justify-between pb-3 border-b border-surface-light-border dark:border-surface-dark-border">
           <div className="flex items-center gap-2">
             <ShieldCheck className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
-            <h3 className="font-bold text-sm text-forest-900 dark:text-white">Backend Google Gemini Integration</h3>
+            <h3 className="font-bold text-sm text-forest-900 dark:text-white">Backend OpenAI Integration</h3>
           </div>
           <span
             className={`text-[10px] font-bold px-2.5 py-0.5 rounded-full flex items-center gap-1 ${
-              backendAiStatus.configured
+              backendAiStatus.status === 'connected'
                 ? 'bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-400 border border-emerald-500/20'
                 : 'bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-400 border border-amber-500/20'
             }`}
           >
-            {backendAiStatus.configured ? (
+            {backendAiStatus.status === 'connected' ? (
               <>
                 <CheckCircle2 className="w-3 h-3 inline" />
-                <span>Connected ({backendAiStatus.model})</span>
+                <span>{backendAiStatus.label} ({backendAiStatus.model})</span>
               </>
             ) : (
               <>
                 <AlertCircle className="w-3 h-3 inline" />
-                <span>Offline Engine Active</span>
+                <span>{backendAiStatus.checking ? 'Checking...' : backendAiStatus.label}</span>
               </>
             )}
           </span>
         </div>
 
         <p className="text-xs text-forest-700 dark:text-gray-400 leading-relaxed">
-          {backendAiStatus.configured ? (
-            <span>
-              Google Gemini is securely configured via the backend server environment variable{' '}
-              <code className="text-forest-900 dark:text-white bg-gray-100 dark:bg-surface-dark px-1.5 py-0.5 rounded font-mono text-[11px]">
-                GEMINI_API_KEY
-              </code>
-              . For maximum security, API keys are never loaded into the browser, client storage, or JavaScript bundles.
-            </span>
-          ) : (
-            <span>
-              No server Gemini key detected. AirGuard AI is operating with its built-in calibrated scientific rule engine. To connect live Gemini AI, set{' '}
-              <code className="text-forest-900 dark:text-white bg-gray-100 dark:bg-surface-dark px-1.5 py-0.5 rounded font-mono text-[11px]">
-                GEMINI_API_KEY
-              </code>{' '}
-              in your root <code className="text-forest-900 dark:text-white bg-gray-100 dark:bg-surface-dark px-1.5 py-0.5 rounded font-mono text-[11px]">.env</code> file.
-            </span>
-          )}
+          {backendAiStatus.message} The OpenAI key is stored only on the backend. The offline scientific engine remains available when AI is unavailable.
         </p>
 
         <div className="flex items-center justify-between pt-2 border-t border-surface-light-border dark:border-surface-dark-border text-xs">

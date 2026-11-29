@@ -8,10 +8,12 @@ import {
   LifestyleProfile,
   LocationData,
   NeighborhoodPledge,
+  BackendAiStatus,
 } from '../types';
 import { DEMO_PRESETS } from '../utils/presets';
 import { fetchAirQualityData } from '../services/aqiService';
 import { calculateBreathBudgetScore } from '../utils/formulas';
+import { checkBackendAiStatus, testBackendAiConnection } from '../services/aiService';
 
 interface AppContextType {
   activeView: ActiveView;
@@ -75,14 +77,13 @@ interface AppContextType {
   toastMessage: string | null;
   showToast: (msg: string) => void;
 
-  // Profile & Gemini Key
+  // Profile
   userProfile: {
     name: string;
     avatarText: string;
     email: string;
     role: string;
     city: string;
-    geminiKeyConfigured: boolean;
   };
   updateUserProfile: (updates: Partial<{
     name: string;
@@ -90,18 +91,12 @@ interface AppContextType {
     email: string;
     role: string;
     city: string;
-    geminiKeyConfigured: boolean;
   }>) => void;
   profileModalOpen: boolean;
   setProfileModalOpen: (val: boolean) => void;
-  backendAiStatus: {
-    configured: boolean;
-    model: string;
-    checking: boolean;
-  };
+  backendAiStatus: BackendAiStatus;
   refreshAiStatus: () => Promise<void>;
-  geminiApiKey: string;
-  saveGeminiApiKey: (key: string) => void;
+  testAiConnection: () => Promise<BackendAiStatus>;
 }
 
 const defaultMembers: FamilyMember[] = [
@@ -239,7 +234,6 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     email: string;
     role: string;
     city: string;
-    geminiKeyConfigured: boolean;
   }>(() => {
     const saved = localStorage.getItem('airguard_profile');
     if (saved) {
@@ -251,21 +245,19 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       email: 'nixtio@airguard.ai',
       role: 'Sanctuary Guardian',
       city: 'New Delhi',
-      geminiKeyConfigured: false,
     };
   });
 
   const [profileModalOpen, setProfileModalOpen] = useState(false);
 
   // Secure Backend AI Connection State (Keys are never loaded in browser)
-  const [backendAiStatus, setBackendAiStatus] = useState<{
-    configured: boolean;
-    model: string;
-    checking: boolean;
-  }>({
+  const [backendAiStatus, setBackendAiStatus] = useState<BackendAiStatus>({
     configured: false,
-    model: 'gemini-2.5-flash',
+    model: 'gpt-5.5',
     checking: true,
+    status: 'not_tested',
+    label: 'Checking AI Connection',
+    message: 'Checking backend configuration.',
   });
 
   // Automatically purge any previously stored client-side keys from localStorage for total security
@@ -279,43 +271,20 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
   const refreshAiStatus = async () => {
     setBackendAiStatus((prev) => ({ ...prev, checking: true }));
-    try {
-      const res = await fetch('/api/ai/status');
-      if (res.ok) {
-        const data = await res.json();
-        setBackendAiStatus({
-          configured: Boolean(data.configured),
-          model: data.model || 'gemini-2.5-flash',
-          checking: false,
-        });
-        setUserProfile((prev) => ({
-          ...prev,
-          geminiKeyConfigured: Boolean(data.configured),
-        }));
-        return;
-      }
-    } catch (e) {}
+    const status = await checkBackendAiStatus();
+    setBackendAiStatus({ ...status, checking: false });
+  };
 
-    setBackendAiStatus({
-      configured: false,
-      model: 'Offline Engine',
-      checking: false,
-    });
-    setUserProfile((prev) => ({
-      ...prev,
-      geminiKeyConfigured: false,
-    }));
+  const testAiConnection = async () => {
+    setBackendAiStatus((prev) => ({ ...prev, checking: true }));
+    const status = await testBackendAiConnection();
+    setBackendAiStatus({ ...status, checking: false });
+    return { ...status, checking: false };
   };
 
   useEffect(() => {
     refreshAiStatus();
   }, []);
-
-  // Safe stubs to maintain interface compatibility
-  const geminiApiKey = '';
-  const saveGeminiApiKey = (_key: string) => {
-    refreshAiStatus();
-  };
 
   const updateUserProfile = (updates: Partial<typeof userProfile>) => {
     setUserProfile((prev) => {
@@ -584,8 +553,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         setProfileModalOpen,
         backendAiStatus,
         refreshAiStatus,
-        geminiApiKey,
-        saveGeminiApiKey,
+        testAiConnection,
       }}
     >
       {children}

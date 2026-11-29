@@ -21,7 +21,7 @@ export const ProfileModal: React.FC = () => {
     userProfile,
     updateUserProfile,
     backendAiStatus,
-    refreshAiStatus,
+    testAiConnection,
     currentLocation,
     breathBudget,
     ecoPoints,
@@ -43,13 +43,9 @@ export const ProfileModal: React.FC = () => {
 
   const handleTestConnection = async () => {
     setTestingConnection(true);
-    await refreshAiStatus();
+    const status = await testAiConnection();
     setTestingConnection(false);
-    showToast(
-      backendAiStatus.configured
-        ? 'Gemini AI securely connected via backend server!'
-        : 'Backend offline or GEMINI_API_KEY missing. Using scientific rule engine.'
-    );
+    showToast(status.label);
   };
 
   return (
@@ -149,36 +145,27 @@ export const ProfileModal: React.FC = () => {
                 </div>
                 <span
                   className={`text-[10px] font-bold px-2.5 py-0.5 rounded-full flex items-center gap-1 ${
-                    backendAiStatus.configured
+                    backendAiStatus.status === 'connected'
                       ? 'bg-[#1A3326] text-[#8AE18D] border border-[#8AE18D]/30'
                       : 'bg-amber-950/60 text-amber-400 border border-amber-800/40'
                   }`}
                 >
-                  {backendAiStatus.configured ? (
+                  {backendAiStatus.status === 'connected' ? (
                     <>
                       <CheckCircle2 className="w-3 h-3 inline" />
-                      <span>Connected ({backendAiStatus.model})</span>
+                      <span>{backendAiStatus.label} ({backendAiStatus.model})</span>
                     </>
                   ) : (
                     <>
                       <AlertCircle className="w-3 h-3 inline" />
-                      <span>Offline Engine Active</span>
+                      <span>{backendAiStatus.checking ? 'Checking...' : backendAiStatus.label}</span>
                     </>
                   )}
                 </span>
               </div>
 
               <p className="text-[11px] text-[#788880] leading-relaxed">
-                {backendAiStatus.configured ? (
-                  <span>
-                    Google Gemini AI is securely connected through your Express server using{' '}
-                    <code className="text-white bg-[#161B19] px-1 py-0.5 rounded">GEMINI_API_KEY</code>. No API keys are ever exposed to the frontend, browser bundles, or network logs.
-                  </span>
-                ) : (
-                  <span>
-                    No backend Gemini key detected. AirGuard AI is running on its built-in scientific offline protocol engine. To connect live Gemini AI, set <code className="text-white bg-[#161B19] px-1 py-0.5 rounded">GEMINI_API_KEY</code> in your server's <code className="text-white bg-[#161B19] px-1 py-0.5 rounded">.env</code> file.
-                  </span>
-                )}
+                {backendAiStatus.message} OpenAI credentials remain on the backend; the frontend uses the scientific offline fallback when AI is unavailable.
               </p>
 
               <div className="flex items-center justify-between pt-1">

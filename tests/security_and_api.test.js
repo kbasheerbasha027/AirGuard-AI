@@ -1,92 +1,155 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import dotenv from 'dotenv';
-import path from 'path';
-import { fileURLToPath } from 'url';
+import { AiProviderError } from '../server/openai.js';
+import { createApp } from '../server/app.js';
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
-dotenv.config({ path: path.join(__dirname, '../.env') });
-
-const BASE_URL = 'http://localhost:3001';
-
-test('Security Check: Backend AI Status does NOT leak GEMINI_API_KEY', async () => {
-  const res = await fetch(`${BASE_URL}/api/ai/status`);
-  assert.equal(res.status, 200);
-  const data = await res.json();
-  
-  assert.equal(data.configured, true);
-  assert.equal(data.backendSecure, true);
-  assert.ok(data.model);
-  
-  // CRITICAL: Ensure no key or token is leaked anywhere in the JSON response
-  const rawBody = JSON.stringify(data);
-  const key = process.env.GEMINI_API_KEY;
-  if (key && key.length > 5) {
-    assert.equal(rawBody.includes(key), false, 'API Key MUST NOT be leaked in status response');
+async function withServer(aiService, run) {
+  const server = createApp({ aiService }).listen(0, '127.0.0.1');
+  await new Promise((resolve) => server.once('listening', resolve));
+  const address = server.address();
+  try {
+    await run(`http://127.0.0.1:${address.port}`);
+  } finally {
+    server.closeAllConnections();
+    server.close();
+    server.unref();
   }
-});
+}
 
-test('Live Gemini AI: Chat endpoint returns streaming response', async () => {
-  const res = await fetch(`${BASE_URL}/api/ai/chat`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      prompt: 'Respond in 10 words: What is AirGuard AI?',
+function createMockAiService(overrides = {}) {
+  return {
+    getStatus: () => ({
+      configured: true,
+      model: 'gpt-5.5',
+      provider: 'OpenAI',
+      backendSecure: true,
+      status: 'not_tested',
+      label: 'Connection Not Tested',
+      message: 'Test the connection to verify OpenAI access.',
     }),
-  });
-  
-  assert.equal(res.status, 200);
-  const data = await res.json();
-  assert.ok(data.output, 'Output text should be returned');
-  assert.ok(data.output.length > 5);
-
-  // Ensure key is not in response
-  const key = process.env.GEMINI_API_KEY;
-  if (key && key.length > 5) {
-    assert.equal(JSON.stringify(data).includes(key), false);
-  }
-});
-
-test('Live Gemini AI: Family Plan structured generation returns valid JSON', async () => {
-  const res = await fetch(`${BASE_URL}/api/ai/family-plan`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      prompt: `Generate JSON with summary and risk_level: "High" for Delhi AQI 280. Return JSON matching: {"summary": string, "risk_level": "High"}`,
+    testConnection: async () => ({
+      configured: true,
+      model: 'gpt-5.5',
+      provider: 'OpenAI',
+      backendSecure: true,
+      status: 'connected',
+      label: 'OpenAI Connected',
+      message: 'OpenAI is reachable.',
     }),
+    generateText: async () => 'A safe, grounded response.',
+    analyzeImage: async () => '{"severityEstimate":"Moderate"}',
+    ...overrides,
+  };
+}
+
+test('AI status reports configuration without exposing credentials or claiming a live test', async () => {
+  let connectionTests = 0;
+  const aiService = createMockAiService({
+    testConnection: async () => {
+      connectionTests += 1;
+      return { status: 'connected' };
+    },
   });
 
-  assert.equal(res.status, 200);
-  const data = await res.json();
-  assert.ok(data.output);
-  const parsed = JSON.parse(data.output);
-  assert.equal(parsed.risk_level, 'High');
+  await withServer(aiService, async (baseUrl) => {
+    const res = await fetch(`${baseUrl}/api/ai/status`);
+    const data = await res.json();
+    assert.equal(res.status, 200);
+    assert.equal(data.configured, true);
+    assert.equal(data.status, 'not_tested');
+    assert.equal(data.provider, 'OpenAI');
+    assert.equal(JSON.stringify(data).includes('OPENAI_API_KEY'), false);
+    assert.equal(connectionTests, 0);
+
+    const testRes = await fetch(`${baseUrl}/api/ai/test-connection`, { method: 'POST' });
+    const testData = await testRes.json();
+    assert.equal(testData.status, 'connected');
+    assert.equal(connectionTests, 1);
+  });
 });
 
-test('Live Gemini AI: Outdoor Scene Vision Analysis endpoint', async () => {
-  // 1x1 transparent PNG in base64
-  const sampleBase64 = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==';
+test('chat endpoint preserves the { output } response contract', async () => {
+  await withServer(createMockAiService(), async (baseUrl) => {
+    const res = await fetch(`${baseUrl}/api/ai/chat`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ prompt: 'Give practical advice using this provided AQI.' }),
+    });
 
-  const res = await fetch(`${BASE_URL}/api/ai/analyze-scene`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      imageBase64: sampleBase64,
-      prompt: `Analyze this sample image for air pollution. Return JSON matching: {"severityEstimate": "Moderate", "explanation": string}`,
-    }),
+    assert.equal(res.status, 200);
+    assert.deepEqual(await res.json(), { output: 'A safe, grounded response.' });
   });
-
-  assert.equal(res.status, 200);
-  const data = await res.json();
-  assert.ok(data.output);
 });
 
-test('Error Handling: Missing prompt returns 400', async () => {
-  const res = await fetch(`${BASE_URL}/api/ai/chat`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({}),
+test('family-plan endpoint preserves its JSON-string output contract', async () => {
+  const expectedPlan = '{"summary":"Stay indoors","risk_level":"High"}';
+  await withServer(createMockAiService({
+    generateText: async (prompt, jsonOutput) => {
+      assert.equal(jsonOutput, true);
+      assert.match(prompt, /family/i);
+      return expectedPlan;
+    },
+  }), async (baseUrl) => {
+    const res = await fetch(`${baseUrl}/api/ai/family-plan`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ prompt: 'Create a family plan from the provided telemetry.' }),
+    });
+
+    assert.equal(res.status, 200);
+    assert.deepEqual(await res.json(), { output: expectedPlan });
   });
-  assert.equal(res.status, 400);
+});
+
+test('AI endpoints validate required fields and return safe provider errors', async () => {
+  const aiService = createMockAiService({
+    generateText: async () => {
+      throw new AiProviderError(
+        'authentication_failed',
+        'API Authentication Failed',
+        'OpenAI rejected the server API key. Verify OPENAI_API_KEY in the backend environment.',
+        502
+      );
+    },
+  });
+
+  await withServer(aiService, async (baseUrl) => {
+    const missingPrompt = await fetch(`${baseUrl}/api/ai/chat`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({}),
+    });
+    assert.equal(missingPrompt.status, 400);
+
+    const failedRequest = await fetch(`${baseUrl}/api/ai/chat`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ prompt: 'Test' }),
+    });
+    const body = await failedRequest.text();
+    assert.equal(failedRequest.status, 502);
+    assert.match(body, /authentication_failed/);
+    assert.equal(body.includes('OPENAI_API_KEY='), false);
+  });
+});
+
+test('connection test reports quota failures as billing issues', async () => {
+  const aiService = createMockAiService({
+    testConnection: async () => {
+      throw new AiProviderError(
+        'quota_issue',
+        'API Quota/Billing Issue',
+        'The OpenAI account has a quota or billing issue. Check its billing and usage limits.',
+        503
+      );
+    },
+  });
+
+  await withServer(aiService, async (baseUrl) => {
+    const res = await fetch(`${baseUrl}/api/ai/test-connection`, { method: 'POST' });
+    const data = await res.json();
+    assert.equal(res.status, 503);
+    assert.equal(data.status, 'quota_issue');
+    assert.equal(data.label, 'API Quota/Billing Issue');
+  });
 });

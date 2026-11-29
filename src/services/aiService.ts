@@ -1,6 +1,17 @@
 import { z } from 'zod';
 import { AirQualityData, LocationData, FamilyMember, LifestyleProfile, GenAiPlan } from '../types';
 import { apiUrl } from './apiClient';
+import type { BackendAiStatus } from '../types';
+
+type BackendStatusResponse = Omit<BackendAiStatus, 'checking'>;
+
+const backendOfflineStatus: BackendStatusResponse = {
+  configured: false,
+  model: 'Offline Engine',
+  status: 'backend_offline',
+  label: 'Backend Offline',
+  message: 'The AirGuard backend is unreachable. The offline scientific fallback remains available.',
+};
 
 // Zod Schema for strict validation of the GenAI Family Plan
 export const GenAiPlanSchema = z.object({
@@ -57,22 +68,31 @@ export interface AiChatMessage {
   timestamp: string;
 }
 
-// Function to check backend AI status without exposing any secrets
-export async function checkBackendAiStatus(): Promise<{ configured: boolean; model?: string; provider?: string }> {
+// Read configuration without claiming that the OpenAI API has been verified.
+export async function checkBackendAiStatus(): Promise<BackendStatusResponse> {
   try {
     const res = await fetch(apiUrl('/api/ai/status'));
-    if (res.ok) {
-      return await res.json();
-    }
-  } catch (e) {
-    // Backend offline or unreachable
+    if (!res.ok) return backendOfflineStatus;
+    return await res.json();
+  } catch {
+    return backendOfflineStatus;
   }
-  return { configured: false, model: 'Offline Engine' };
+}
+
+export async function testBackendAiConnection(): Promise<BackendStatusResponse> {
+  try {
+    const res = await fetch(apiUrl('/api/ai/test-connection'), { method: 'POST' });
+    const data = await res.json();
+    if (data && typeof data.status === 'string') return data;
+    return backendOfflineStatus;
+  } catch {
+    return backendOfflineStatus;
+  }
 }
 
 /**
  * Generate Structured Family Air Guardian Plan
- * Securely calls Express backend /api/ai/family-plan (which uses backend GEMINI_API_KEY)
+ * Securely calls Express backend /api/ai/family-plan
  * Automatically falls back to calibrated scientific rule-based engine if backend is offline or unconfigured
  */
 export async function generateFamilyPlan(
@@ -182,7 +202,7 @@ Never include markdown blocks or backticks. Return pure parseable JSON.`;
       }
     }
   } catch (err) {
-    console.warn('Backend Gemini plan endpoint unavailable, using scientific rule engine:', err);
+    console.warn('Backend AI plan endpoint unavailable, using scientific rule engine:', err);
   }
 
   // 2. Robust Scientific Rule-Based Engine (Guaranteed zero-latency offline fallback)
@@ -422,7 +442,7 @@ User Query: "${message}"
 
 Give a direct, highly practical, empathetic response. Reference their specific live AQI and family members where relevant. Keep it structured with bullet points if helpful. Keep length under 180 words. Always include a brief disclaimer that this is informational and not medical advice.`;
 
-  // 1. Call secure Express backend Gemini endpoint (process.env.GEMINI_API_KEY)
+  // 1. Call the secure Express backend AI endpoint
   try {
     const serverRes = await fetch(apiUrl('/api/ai/chat'), {
       method: 'POST',
@@ -442,7 +462,7 @@ Give a direct, highly practical, empathetic response. Reference their specific l
       }
     }
   } catch (e) {
-    console.warn('Backend Gemini chat unavailable, using local intelligence engine:', e);
+    console.warn('Backend AI chat unavailable, using local intelligence engine:', e);
   }
 
   // 2. Local Grounded Assistant Response (Offline fallback)
